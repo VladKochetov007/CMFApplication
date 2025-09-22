@@ -14,9 +14,6 @@ add_library(backtest
 
 target_include_directories(backtest PUBLIC backtest/include)
 
-add_executable(backtest_cli backtest/src/main.cpp)
-target_link_libraries(backtest_cli PRIVATE backtest)
-
 add_executable(example_stoikov backtest/examples/stoikov_mm.cpp)
 target_link_libraries(example_stoikov PRIVATE backtest)
 add_executable(example_taker backtest/examples/taker_rebate.cpp)
