@@ -163,21 +163,6 @@ Export executions/equity to CSV in your app:
 }
 ```
 
-Polars (Python) quick EDA:
-```python
-import polars as pl
-eq = pl.read_csv("equity.csv")
-eq = eq.with_columns((pl.col("equity").pct_change().fill_null(0)).alias("ret"))
-stats = eq.select([
-  pl.col("ret").mean().alias("mean"),
-  pl.col("ret").std().alias("std"),
-  (1 - (eq["equity"].cummax() - eq["equity"]) / eq["equity"].cummax()).min().alias("max_drawdown")
-])
-print(stats)
-```
-
----
-
 ## Testing Strategies
 Add small CSV fixtures on the fly and assert fills/metrics. See `backtest/tests/test_engine_fills.cpp` for a minimal example.
 

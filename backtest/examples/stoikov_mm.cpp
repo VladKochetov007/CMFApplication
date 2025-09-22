@@ -38,7 +38,7 @@ int main(int argc, char** argv) {
     std::string trades = argc>2? argv[2] : "trades.csv";
     Logger::set_path("stoikov_mm.log");
     auto latency = std::make_unique<ConstLatency>(0);
-    Fees fees; fees.maker = -0.0005; fees.taker = -0.0007;
+    Fees fees; fees.maker = -0.00005; fees.taker = 0.0007;
     auto strat = std::make_unique<StoikovMM>();
     BacktestEngine eng(std::move(latency), std::move(strat), fees);
     eng.set_l2_reader(std::make_unique<CsvL2Reader>(lob));
