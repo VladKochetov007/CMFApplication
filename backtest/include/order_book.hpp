@@ -3,7 +3,6 @@
 
 #include "types.hpp"
 #include <vector>
-#include <cstdio>
 
 namespace bt {
 
@@ -22,7 +21,6 @@ public:
             toFill -= take;
         }
         if (toFill > 0.0 && !levels.empty()) {
-            std::fprintf(stderr, "[warn] insufficient depth at %ld, extending at edge price\n", (long)book.ts);
             const double edgePrice = levels.back().price;
             cost += toFill * edgePrice;
             filled += toFill;

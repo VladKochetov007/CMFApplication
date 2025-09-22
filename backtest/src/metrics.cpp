@@ -4,16 +4,13 @@
 namespace bt {
 
 double RealizedPnL::calculate() const {
-    double pos = 0.0;
     double cash = 0.0;
     for (const auto& t : trades) {
         const double signedQty = (t.side == Side::Buy ? 1.0 : -1.0) * t.qty;
         cash -= signedQty * t.price;
         cash -= t.fee;
-        pos += signedQty;
     }
-    // Mark-to-market not included; realized pnl assumes flat at end
-    return cash;
+    return cash; // assumes flat at end
 }
 
 double Volume::calculate() const {

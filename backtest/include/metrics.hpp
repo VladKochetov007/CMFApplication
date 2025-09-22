@@ -37,8 +37,8 @@ struct Volume : Metric {
 };
 
 struct SharpeAnnualized : Metric {
-    const std::vector<double>& rets; // per step returns
-    double stepsPerYear{31'536'000.0}; // seconds default; caller can pre-aggregate
+    const std::vector<double>& rets;
+    double stepsPerYear{31'536'000.0};
     explicit SharpeAnnualized(const std::vector<double>& r, double spYear) : rets(r), stepsPerYear(spYear) {}
     std::string name() const override { return "sharpe_annualized"; }
     double calculate() const override;
@@ -61,7 +61,7 @@ struct AnnualReturn : Metric {
 };
 
 struct MaxDrawdownPct : Metric {
-    const std::vector<double>& equity; // cumulative equity
+    const std::vector<double>& equity;
     explicit MaxDrawdownPct(const std::vector<double>& e) : equity(e) {}
     std::string name() const override { return "max_drawdown_pct"; }
     double calculate() const override;

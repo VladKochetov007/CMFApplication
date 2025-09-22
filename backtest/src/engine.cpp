@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include "engine.hpp"
+#include <limits>
 
 namespace bt {
 
@@ -21,7 +22,7 @@ std::uint64_t BacktestEngine::place_order(Order o) {
     const TimestampNs execTs = o.ts + d;
     liveOrders[o.id] = o;
     Logger::log("ORDER_NEW id=" + std::to_string(o.id));
-    schedule(execTs, [this, o]() mutable {
+    schedule(execTs, [this, o]() {
         if (!liveOrders.count(o.id)) return; // cancelled
         ExecReport rep{};
         bool isMaker = false;

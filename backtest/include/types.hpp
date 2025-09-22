@@ -19,8 +19,8 @@ struct PriceLevel {
 
 struct L2Snapshot {
     TimestampNs ts{0};
-    std::vector<PriceLevel> asks; // ascending price
-    std::vector<PriceLevel> bids; // descending price
+    std::vector<PriceLevel> asks; // ascending
+    std::vector<PriceLevel> bids; // descending
 };
 
 struct TradeEvent {
@@ -47,7 +47,7 @@ struct ExecReport {
 };
 
 struct Fees {
-    double maker{-0.00005}; // -0.005% rebate makes cash increase on maker
+    double maker{-0.00005};
     double taker{0.0007};
 };
 

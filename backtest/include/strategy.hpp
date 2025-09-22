@@ -5,7 +5,6 @@
 #pragma once
 
 #include "types.hpp"
-#include <functional>
 
 namespace bt {
 
