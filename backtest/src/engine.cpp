@@ -69,7 +69,9 @@ void BacktestEngine::run() {
             process_live_orders_on_l2();
             strat->on_l2(s, ctx);
             if (!s.asks.empty() && !s.bids.empty()) {
-                recompute_equity(s.ts, 0.5*(s.asks.front().price + s.bids.front().price));
+                double mid = 0.5*(s.asks.front().price + s.bids.front().price);
+                if (mids.empty() || mid != mids.back()) mids.push_back(mid);
+                recompute_equity(s.ts, mid);
             }
             hasL2 = l2->next(s);
         } else if (which == TRADE) {
@@ -98,6 +100,10 @@ void BacktestEngine::apply_fill(const Order& o, const ExecReport& rep, bool isMa
     pf.cash -= signedQty * rep.avgPrice; // buy decreases cash
     pf.cash -= fee; // pay taker or receive maker rebate (negative rate)
     pf.position += signedQty;
+    // realized return using constant baseline to keep sign aligned with cumulative PnL
+    if (returns_base == 0.0) returns_base = 1.0;
+    realized_rets.push_back((- signedQty * rep.avgPrice - fee) / returns_base);
+    realized_ts.push_back(rep.ts);
     Logger::log(std::string("ORDER_FILL ") +
                 "id=" + std::to_string(o.id) +
                 " ts=" + std::to_string(rep.ts) +
@@ -114,12 +120,14 @@ void BacktestEngine::recompute_equity(TimestampNs ts, double mid) {
         equity.push_back(eq);
         equity_ts.push_back(ts);
         lastEquity = eq;
-        rets.push_back(0.0);
+        returns_base = (eq != 0.0 ? std::abs(eq) : 1.0);
+        unrealized_rets.push_back(0.0);
         lastTs = ts;
     } else {
         if (lastTs >= 0 && ts > lastTs) { sumDtNs += (long double)(ts - lastTs); dtSamples++; lastTs = ts; }
-        double r = (lastEquity != 0.0) ? (eq - lastEquity) / lastEquity : 0.0;
-        rets.push_back(r);
+        if (returns_base == 0.0) returns_base = 1.0;
+        double r = (eq - lastEquity) / returns_base;
+        unrealized_rets.push_back(r);
         equity.push_back(eq);
         equity_ts.push_back(ts);
         lastEquity = eq;

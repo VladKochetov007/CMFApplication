@@ -67,6 +67,13 @@ struct MaxDrawdownPct : Metric {
     double calculate() const override;
 };
 
+struct UnrealizedPnL : Metric {
+    const std::vector<double>& equity;
+    explicit UnrealizedPnL(const std::vector<double>& e) : equity(e) {}
+    std::string name() const override { return "unrealized_pnl"; }
+    double calculate() const override;
+};
+
 } // namespace bt
 
 

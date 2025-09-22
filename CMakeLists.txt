@@ -19,6 +19,8 @@ target_link_libraries(backtest_cli PRIVATE backtest)
 
 add_executable(example_stoikov backtest/examples/stoikov_mm.cpp)
 target_link_libraries(example_stoikov PRIVATE backtest)
+add_executable(example_taker backtest/examples/taker_rebate.cpp)
+target_link_libraries(example_taker PRIVATE backtest)
 
 include(CTest)
 add_executable(test_order_book backtest/tests/test_order_book.cpp)

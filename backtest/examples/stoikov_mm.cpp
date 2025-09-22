@@ -9,7 +9,7 @@
 
 using namespace bt;
 
-struct stoikovMM : Strategy {
+struct StoikovMM : Strategy {
     double baseQty{1000.0};
     double k{1.5};
     double alpha{0.5};
@@ -38,8 +38,8 @@ int main(int argc, char** argv) {
     std::string trades = argc>2? argv[2] : "trades.csv";
     Logger::set_path("stoikov_mm.log");
     auto latency = std::make_unique<ConstLatency>(0);
-    Fees fees; fees.maker = -0.00005; fees.taker = 0.0007;
-    auto strat = std::make_unique<stoikovMM>();
+    Fees fees; fees.maker = -0.0005; fees.taker = -0.0007;
+    auto strat = std::make_unique<StoikovMM>();
     BacktestEngine eng(std::move(latency), std::move(strat), fees);
     eng.set_l2_reader(std::make_unique<CsvL2Reader>(lob));
     eng.set_trades_reader(std::make_unique<CsvTradesReader>(trades));
@@ -47,7 +47,7 @@ int main(int argc, char** argv) {
 
     const auto& execs = eng.executions();
     const auto& eq = eng.equity_series();
-    const auto& rets = eng.returns_series();
+    const auto& rets = eng.unrealized_returns_series();
     const auto& ts = eng.equity_ts_series();
     // Export executions
     {
@@ -80,7 +80,7 @@ int main(int argc, char** argv) {
     for (auto& kv : pnl_per_sec) { acc += kv.second; kv.second = acc; }
     {
         std::ofstream f("pnl_per_sec.csv");
-        f << "second,cum_pnl\n";
+        f << "second,cum_unrealized_pnl\n";
         for (auto& [sec,p] : pnl_per_sec) f << sec << "," << p << "\n";
     }
     // Simple SVG plot of per-second PnL
@@ -100,13 +100,32 @@ int main(int argc, char** argv) {
         }
         svg << "/>\n</svg>\n";
     }
-    double stepsPerYear = eng.estimated_steps_per_year();
-    std::vector<std::unique_ptr<Metric>> ms;
-    ms.emplace_back(new Volume(execs));
-    ms.emplace_back(new RealizedPnL(execs));
-    ms.emplace_back(new SharpeAnnualized(rets, stepsPerYear));
-    ms.emplace_back(new SortinoAnnualized(rets, stepsPerYear));
-    ms.emplace_back(new AnnualReturn(rets, stepsPerYear));
-    ms.emplace_back(new MaxDrawdownPct(eq));
-    for (const auto& m : ms) std::cout << m->name() << ": " << m->calculate() << "\n";
+    double spY = eng.estimated_steps_per_year();
+    // realized equity as cumulative cash flow from executions
+    std::vector<double> realizedEq; realizedEq.reserve(execs.size()+1); realizedEq.push_back(0.0);
+    for (const auto& e : execs) {
+        double signedQty = (e.side==Side::Buy?1.0:-1.0) * e.qty;
+        double cashChange = -signedQty * e.price - e.fee;
+        realizedEq.push_back(realizedEq.back() + cashChange);
+    }
+    RealizedPnL realizedPnL(execs);
+
+    SharpeAnnualized sharpeU(rets, spY);
+    SortinoAnnualized sortinoU(rets, spY);
+    AnnualReturn annU(rets, spY);
+    MaxDrawdownPct mddU(eq);
+    UnrealizedPnL uPnL(eq);
+
+    SharpeAnnualized sharpeR(eng.realized_returns_series(), spY);
+    SortinoAnnualized sortinoR(eng.realized_returns_series(), spY);
+    AnnualReturn annR(eng.realized_returns_series(), spY);
+    MaxDrawdownPct mddR(realizedEq);
+
+    std::cout << "metric,unrealized,realized\n";
+    std::cout << "volume," << Volume(execs).calculate() << "," << Volume(execs).calculate() << "\n";
+    std::cout << "pnl," << uPnL.calculate() << "," << realizedPnL.calculate() << "\n";
+    std::cout << "sharpe," << sharpeU.calculate() << "," << sharpeR.calculate() << "\n";
+    std::cout << "sortino," << sortinoU.calculate() << "," << sortinoR.calculate() << "\n";
+    std::cout << "annual_return," << annU.calculate() << "," << annR.calculate() << "\n";
+    std::cout << "max_drawdown_pct," << mddU.calculate() << "," << mddR.calculate() << "\n";
 }

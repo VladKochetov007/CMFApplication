@@ -24,20 +24,29 @@ static double mean(const std::vector<double>& v) {
     double s = 0.0; for (auto x : v) s += x; return s / v.size();
 }
 
+static double stddev(const std::vector<double>& v) {
+    if (v.size() < 2) return 0.0;
+    double m = mean(v);
+    double var = 0.0; for (auto x : v) { double d = x - m; var += d*d; }
+    var /= (v.size()-1);
+    return std::sqrt(var);
+}
+
 double SharpeAnnualized::calculate() const {
     if (rets.size() < 2) return 0.0;
-    double m = mean(rets);
-    double var = 0.0; for (auto x : rets) { double d = x - m; var += d*d; }
-    var /= (rets.size()-1);
-    if (var <= 0.0) return 0.0;
-    double sr = m / std::sqrt(var);
+    std::vector<double> r(rets.begin()+1, rets.end()); // drop first 0
+    double m = mean(r);
+    double sd = stddev(r);
+    if (sd <= 0.0) return 0.0;
+    double sr = m / sd;
     return sr * std::sqrt(stepsPerYear);
 }
 
 double SortinoAnnualized::calculate() const {
-    if (rets.empty()) return 0.0;
-    double m = mean(rets);
-    double dvar = 0.0; int n=0; for (auto x : rets) { if (x < 0) { dvar += x*x; n++; } }
+    if (rets.size() < 2) return 0.0;
+    std::vector<double> r(rets.begin()+1, rets.end());
+    double m = mean(r);
+    double dvar = 0.0; int n=0; for (auto x : r) { if (x < 0) { dvar += x*x; n++; } }
     if (n == 0) return 0.0;
     dvar /= n;
     double sortino = m / std::sqrt(dvar);
@@ -45,7 +54,9 @@ double SortinoAnnualized::calculate() const {
 }
 
 double AnnualReturn::calculate() const {
-    double m = mean(rets);
+    if (rets.size() < 2) return 0.0;
+    std::vector<double> r(rets.begin()+1, rets.end());
+    double m = mean(r);
     return m * stepsPerYear;
 }
 
@@ -59,6 +70,11 @@ double MaxDrawdownPct::calculate() const {
         if (dd > mdd) mdd = dd;
     }
     return mdd * 100.0;
+}
+
+double UnrealizedPnL::calculate() const {
+    if (equity.empty()) return 0.0;
+    return equity.back() - equity.front();
 }
 
 } // namespace bt

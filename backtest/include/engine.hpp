@@ -49,8 +49,11 @@ public:
     const std::vector<TradeRecord>& executions() const { return execs; }
     const Portfolio& portfolio() const { return pf; }
     const std::vector<double>& equity_series() const { return equity; }
-    const std::vector<double>& returns_series() const { return rets; }
+    const std::vector<double>& unrealized_returns_series() const { return unrealized_rets; }
+    const std::vector<double>& realized_returns_series() const { return realized_rets; }
     const std::vector<TimestampNs>& equity_ts_series() const { return equity_ts; }
+    const std::vector<TimestampNs>& realized_ts_series() const { return realized_ts; }
+    const std::vector<double>& mid_series() const { return mids; }
     double estimated_steps_per_year() const;
 
 private:
@@ -67,12 +70,16 @@ private:
     Portfolio pf{};
     std::unordered_map<std::uint64_t, Order> liveOrders;
     std::vector<double> equity;
-    std::vector<double> rets;
+    std::vector<double> unrealized_rets;
+    std::vector<double> realized_rets;
     std::vector<TimestampNs> equity_ts;
+    std::vector<TimestampNs> realized_ts;
+    std::vector<double> mids;
     double lastEquity{0.0};
     TimestampNs lastTs{-1};
     long double sumDtNs{0};
     std::size_t dtSamples{0};
+    double returns_base{1.0};
 
     void schedule(TimestampNs when, std::function<void()> fn);
     std::uint64_t place_order(Order o);
