@@ -50,6 +50,7 @@ public:
     const Portfolio& portfolio() const { return pf; }
     const std::vector<double>& equity_series() const { return equity; }
     const std::vector<double>& returns_series() const { return rets; }
+    const std::vector<TimestampNs>& equity_ts_series() const { return equity_ts; }
     double estimated_steps_per_year() const;
 
 private:
@@ -67,6 +68,7 @@ private:
     std::unordered_map<std::uint64_t, Order> liveOrders;
     std::vector<double> equity;
     std::vector<double> rets;
+    std::vector<TimestampNs> equity_ts;
     double lastEquity{0.0};
     TimestampNs lastTs{-1};
     long double sumDtNs{0};

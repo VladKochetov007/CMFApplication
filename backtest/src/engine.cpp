@@ -21,7 +21,13 @@ std::uint64_t BacktestEngine::place_order(Order o) {
     const TimestampNs d = latency ? latency->sample_delay(o.ts) : 0;
     const TimestampNs execTs = o.ts + d;
     liveOrders[o.id] = o;
-    Logger::log("ORDER_NEW id=" + std::to_string(o.id));
+    Logger::log(std::string("ORDER_NEW ") +
+                "id=" + std::to_string(o.id) +
+                " ts=" + std::to_string(o.ts) +
+                " side=" + (o.side==Side::Buy?"buy":"sell") +
+                " type=" + (o.type==OrderType::Limit?"limit":"market") +
+                " px=" + std::to_string(o.price) +
+                " qty=" + std::to_string(o.amount));
     schedule(execTs, [this, o]() {
         if (!liveOrders.count(o.id)) return; // cancelled
         ExecReport rep{};
@@ -92,13 +98,21 @@ void BacktestEngine::apply_fill(const Order& o, const ExecReport& rep, bool isMa
     pf.cash -= signedQty * rep.avgPrice; // buy decreases cash
     pf.cash -= fee; // pay taker or receive maker rebate (negative rate)
     pf.position += signedQty;
-    Logger::log("ORDER_FILL id=" + std::to_string(o.id) + " qty=" + std::to_string(rep.filled) + " px=" + std::to_string(rep.avgPrice) + (isMaker?" maker":" taker"));
+    Logger::log(std::string("ORDER_FILL ") +
+                "id=" + std::to_string(o.id) +
+                " ts=" + std::to_string(rep.ts) +
+                " side=" + (o.side==Side::Buy?"buy":"sell") +
+                " type=" + (o.type==OrderType::Limit?"limit":"market") +
+                " px=" + std::to_string(rep.avgPrice) +
+                " qty=" + std::to_string(rep.filled) +
+                (isMaker?" maker":" taker"));
 }
 
 void BacktestEngine::recompute_equity(TimestampNs ts, double mid) {
     const double eq = pf.cash + pf.position * mid;
     if (equity.empty()) {
         equity.push_back(eq);
+        equity_ts.push_back(ts);
         lastEquity = eq;
         rets.push_back(0.0);
         lastTs = ts;
@@ -107,6 +121,7 @@ void BacktestEngine::recompute_equity(TimestampNs ts, double mid) {
         double r = (lastEquity != 0.0) ? (eq - lastEquity) / lastEquity : 0.0;
         rets.push_back(r);
         equity.push_back(eq);
+        equity_ts.push_back(ts);
         lastEquity = eq;
     }
 }
