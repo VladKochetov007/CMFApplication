@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+// Event loop selects earliest of (L2, trade, scheduled exec).
+// Strategies react to L2/trades; fills are applied via delayed callbacks.
 #include "engine.hpp"
 #include <limits>
 
@@ -173,5 +175,3 @@ void BacktestEngine::process_live_orders_on_trade(const TradeEvent& t) {
 }
 
 } // namespace bt
-
-

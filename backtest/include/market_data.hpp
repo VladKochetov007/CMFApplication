@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+// Lightweight CSV readers that infer L2 depth from header names.
+// Designed for huge files: use streaming line-by-line parsing.
 #pragma once
 
 #include "types.hpp"
@@ -28,5 +30,3 @@ private:
 };
 
 } // namespace bt
-
-

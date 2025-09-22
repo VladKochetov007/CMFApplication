@@ -2,5 +2,3 @@
 #include "strategy.hpp"
 
 namespace bt {}
-
-

@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+// Latency models define how long it takes an order to reach the book.
+// Use simple constant or lognormal delays; extend with your distribution.
 #pragma once
 
 #include "types.hpp"
@@ -31,5 +33,3 @@ struct LognormalLatency : LatencyModel {
 };
 
 } // namespace bt
-
-

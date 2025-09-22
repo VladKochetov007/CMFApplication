@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+// CSV parsing is intentionally minimal: avoids full CSV libs to keep
+// dependency surface small and performance predictable on huge files.
 #include "market_data.hpp"
 #include <sstream>
 
@@ -89,5 +91,3 @@ bool CsvTradesReader::next(TradeEvent& out) {
 }
 
 } // namespace bt
-
-

@@ -6,5 +6,3 @@ namespace bt {
 // Implemented in header for brevity
 
 } // namespace bt
-
-

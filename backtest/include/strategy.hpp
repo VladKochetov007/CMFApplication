@@ -17,5 +17,3 @@ struct Strategy {
 };
 
 } // namespace bt
-
-

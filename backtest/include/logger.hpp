@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+// Append-only logger for deterministic audit trails in backtests.
+// Keep I/O synchronous to preserve exact event order by timestamp.
 #pragma once
 
 #include <fstream>
@@ -26,5 +28,3 @@ private:
 };
 
 } // namespace bt
-
-

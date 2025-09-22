@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: MIT
+// Discrete-event backtest engine. It merges three event streams:
+// - L2 snapshots (book state),
+// - trade prints (for cross acknowledgement),
+// - scheduled order executions (latency-shifted).
+// Matching is simplified but consistent: markets do VWAP; limits full-fill on cross.
 #pragma once
 
 #include "types.hpp"
@@ -91,5 +96,3 @@ private:
 };
 
 } // namespace bt
-
-

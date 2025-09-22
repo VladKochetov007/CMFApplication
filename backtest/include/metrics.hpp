@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+// Metrics are small, stateless calculators. Users can plug custom ones.
+// Built-ins prefer unrealized series; realized variants are supported too.
 #pragma once
 
 #include "types.hpp"
@@ -75,5 +77,3 @@ struct UnrealizedPnL : Metric {
 };
 
 } // namespace bt
-
-

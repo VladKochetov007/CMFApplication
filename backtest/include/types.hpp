@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+// Domain types used across the backtest engine.
+// Keep these plain and serializable so users can plug their own IO/parsers.
 #pragma once
 
 #include <cstdint>
@@ -18,6 +20,8 @@ struct PriceLevel {
 };
 
 struct L2Snapshot {
+    // Asks must be ascending by price; bids descending by price.
+    // The engine relies on this ordering for matching and cross checks.
     TimestampNs ts{0};
     std::vector<PriceLevel> asks; // ascending
     std::vector<PriceLevel> bids; // descending
@@ -31,6 +35,7 @@ struct TradeEvent {
 };
 
 struct Order {
+    // For limits: price is the user quote; for markets: price is ignored.
     std::uint64_t id{0};
     OrderType type{OrderType::Market};
     Side side{Side::Buy};
@@ -47,15 +52,15 @@ struct ExecReport {
 };
 
 struct Fees {
+    // Rates are expressed as fraction of notional. Negative maker implies rebate.
     double maker{-0.00005};
     double taker{0.0007};
 };
 
 struct Portfolio {
+    // Cash and position in base currency. Equity is derived as cash + pos*mid.
     double cash{0.0};
     double position{0.0};
 };
 
 } // namespace bt
-
-

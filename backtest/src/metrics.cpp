@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+// Metrics operate on already prepared series. They do not mutate engine state.
 #include "metrics.hpp"
 
 namespace bt {
@@ -78,5 +79,3 @@ double UnrealizedPnL::calculate() const {
 }
 
 } // namespace bt
-
-
