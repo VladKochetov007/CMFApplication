@@ -17,9 +17,9 @@ ctest --test-dir build
 
 ### Quick Start (example strategy)
 ```
-./build/example_stoykov lob.csv trades.csv
+./build/example_stoikov lob.csv trades.csv
 ```
-Prints metrics to stdout and writes events to `stoykov_mm.log`.
+Prints metrics to stdout and writes events to `stoikov_mm.log`.
 
 ---
 
@@ -195,11 +195,11 @@ Example (limit full-fill on cross):
 ---
 
 ## Example Provided
-`example_stoykov`: basic Stoykov-style MM with 0.005% maker rebate and zero latency.
+`example_stoikov`: basic stoikov-style MM with 0.005% maker rebate and zero latency.
 
 Run:
 ```
-./build/example_stoykov lob.csv trades.csv
+./build/example_stoikov lob.csv trades.csv
 ```
 
 ---

@@ -9,7 +9,7 @@
 
 using namespace bt;
 
-struct StoykovMM : Strategy {
+struct stoikovMM : Strategy {
     double baseQty{1000.0};
     double k{1.5};
     double alpha{0.5};
@@ -36,10 +36,10 @@ struct StoykovMM : Strategy {
 int main(int argc, char** argv) {
     std::string lob = argc>1? argv[1] : "lob.csv";
     std::string trades = argc>2? argv[2] : "trades.csv";
-    Logger::set_path("stoykov_mm.log");
+    Logger::set_path("stoikov_mm.log");
     auto latency = std::make_unique<ConstLatency>(0);
     Fees fees; fees.maker = -0.00005; fees.taker = 0.0007;
-    auto strat = std::make_unique<StoykovMM>();
+    auto strat = std::make_unique<stoikovMM>();
     BacktestEngine eng(std::move(latency), std::move(strat), fees);
     eng.set_l2_reader(std::make_unique<CsvL2Reader>(lob));
     eng.set_trades_reader(std::make_unique<CsvTradesReader>(trades));

@@ -17,8 +17,8 @@ target_include_directories(backtest PUBLIC backtest/include)
 add_executable(backtest_cli backtest/src/main.cpp)
 target_link_libraries(backtest_cli PRIVATE backtest)
 
-add_executable(example_stoykov backtest/examples/stoykov_mm.cpp)
-target_link_libraries(example_stoykov PRIVATE backtest)
+add_executable(example_stoikov backtest/examples/stoikov_mm.cpp)
+target_link_libraries(example_stoikov PRIVATE backtest)
 
 include(CTest)
 add_executable(test_order_book backtest/tests/test_order_book.cpp)
