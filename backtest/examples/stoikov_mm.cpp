@@ -23,10 +23,13 @@ struct StoikovMM : Strategy {
         const double quotedSpread = std::max(spread, alpha*spread + k*1e-6);
         const double qBid = mid - quotedSpread*0.5;
         const double qAsk = mid + quotedSpread*0.5;
+
         if (bidId) ctx.cancel_order(bidId);
         if (askId) ctx.cancel_order(askId);
-        Order ob{0, OrderType::Limit, Side::Buy, qBid, baseQty, l2.ts};
+
+        Order ob{0, OrderType::Limit, Side::Buy, qBid, baseQty, l2.ts}  ;
         Order oa{0, OrderType::Limit, Side::Sell, qAsk, baseQty, l2.ts};
+
         bidId = ctx.send_order(ob);
         askId = ctx.send_order(oa);
     }
@@ -36,6 +39,7 @@ struct StoikovMM : Strategy {
 int main(int argc, char** argv) {
     std::string lob = argc>1? argv[1] : "lob.csv";
     std::string trades = argc>2? argv[2] : "trades.csv";
+    
     Logger::set_path("stoikov_mm.log");
     auto latency = std::make_unique<ConstLatency>(0);
     Fees fees; fees.maker = -0.00005; fees.taker = 0.0007;
